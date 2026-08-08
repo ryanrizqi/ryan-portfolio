@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ryan Rizqi Ramadhan — Web Catalog</title>
+<meta name="description" content="A working catalog of website types, each one built as a live specimen." />
+
+<!-- ============================================================
+     EDIT ME: change fonts here only if you want a different look.
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* ---------- design tokens ---------- */
+  :root {
+    --paper:   #EDE9E0;   /* warm paper background */
+    --paper-2: #E4DFD4;   /* card / panel */
+    --line:    #CFC8B8;   /* hairlines */
+    --ink:     #201E1A;   /* main text */
+    --ink-soft:#5B564E;   /* secondary text */
+    --accent:  #2B4CF0;   /* electric blue — the one loud color */
+    --accent-2:#D8A72B;   /* mustard, used sparingly */
+
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --body:    "Newsreader", Georgia, serif;
+    --mono:    "Space Mono", ui-monospace, monospace;
+
+    --maxw: 1180px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 18px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+
+  .mono {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 62px;
+  }
+  .brand {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .brand span { color: var(--accent); }
+  nav.links { display: flex; gap: 26px; }
+  nav.links a {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em;
+    text-transform: uppercase; text-decoration: none; color: var(--ink-soft);
+    padding: 6px 0; position: relative;
+  }
+  nav.links a::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0;
+    background: var(--accent); transition: width .25s ease;
+  }
+  nav.links a:hover { color: var(--ink); }
+  nav.links a:hover::after { width: 100%; }
+  @media (max-width: 640px){ nav.links { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 90px 0 64px; border-bottom: 1px solid var(--line); }
+  .hero .eyebrow { margin-bottom: 26px; display: flex; align-items: center; gap: 14px; }
+  .hero .eyebrow::before {
+    content:""; width: 40px; height: 1px; background: var(--ink); display:inline-block;
+  }
+  .hero h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(44px, 8.5vw, 108px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin: 0 0 28px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .lede {
+    max-width: 620px;
+    font-size: clamp(19px, 2.4vw, 24px);
+    color: var(--ink-soft);
+    margin: 0 0 36px;
+  }
+  .cta-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    text-decoration: none; padding: 13px 22px; border: 1.5px solid var(--ink);
+    display: inline-flex; align-items: center; gap: 10px; transition: .2s ease;
+  }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); }
+  .btn.ghost:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- section heading ---------- */
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin: 78px 0 8px; }
+  .sec-head h2 {
+    font-family: var(--display); font-weight: 600; letter-spacing: -0.02em;
+    font-size: clamp(26px, 4vw, 40px); margin: 0;
+  }
+
+  /* ---------- the catalog ---------- */
+  .catalog { border-top: 1px solid var(--ink); margin-top: 26px; }
+  .entry {
+    display: grid;
+    grid-template-columns: 64px 1fr 128px;
+    gap: 24px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding: 26px 8px;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    transition: background .25s ease, padding .25s ease;
+  }
+  .entry:hover { background: var(--paper-2); padding-left: 22px; padding-right: 22px; }
+  .entry:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .entry .num { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
+  .entry:hover .num { color: var(--accent); }
+  .entry .thumb { display: none; }
+
+  .entry .title {
+    font-family: var(--display); font-weight: 600; letter-spacing: -0.01em;
+    font-size: clamp(24px, 3.6vw, 34px); line-height: 1.05; margin: 0 0 6px;
+  }
+  .entry .desc { color: var(--ink-soft); font-size: 16px; max-width: 60ch; margin: 0; }
+  .entry .tags { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--ink-soft); border: 1px solid var(--line); padding: 3px 8px; border-radius: 2px;
+  }
+
+  .status { justify-self: end; text-align: right; }
+  .status .dot { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 7px; }
+  .status .dot::before { content:""; width: 8px; height: 8px; border-radius: 50%; display:inline-block; }
+  .status.live .dot { color: var(--ink); }
+  .status.live .dot::before { background: var(--accent); }
+  .status.soon .dot { color: var(--ink-soft); }
+  .status.soon .dot::before { background: var(--line); border: 1px solid var(--ink-soft); }
+  .status .arrow { display: block; margin-top: 8px; font-family: var(--mono); font-size: 18px; transition: transform .2s ease; }
+  .entry:hover .status .arrow { transform: translateX(5px); color: var(--accent); }
+
+  /* wireframe thumbnail appears on wider screens */
+  @media (min-width: 860px) {
+    .entry { grid-template-columns: 64px 108px 1fr 128px; }
+    .entry .thumb {
+      display: block; width: 108px; height: 74px; border: 1px solid var(--line);
+      background: var(--paper); border-radius: 3px; overflow: hidden;
+    }
+    .entry:hover .thumb { border-color: var(--accent); }
+    .entry .thumb svg { width: 100%; height: 100%; display: block; }
+    .entry .thumb svg [data-fill] { fill: var(--line); transition: fill .25s ease; }
+    .entry:hover .thumb svg [data-fill] { fill: var(--accent); }
+  }
+
+  /* ---------- about ---------- */
+  .about { padding: 34px 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  @media (max-width: 780px){ .about { grid-template-columns: 1fr; gap: 24px; } }
+  .about p { font-size: 20px; margin: 0 0 20px; }
+  .about .side { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
+  .about .side dt { color: var(--ink); margin-top: 18px; }
+  .about .side dt:first-child { margin-top: 0; }
+  .about .side dd { margin: 4px 0 0; }
+
+  /* ---------- footer ---------- */
+  footer { border-top: 1px solid var(--ink); margin-top: 80px; padding: 40px 0 60px; }
+  .foot { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .foot .big { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 60px); letter-spacing: -0.02em; line-height: 1; }
+  .foot a.mail { text-decoration: none; border-bottom: 2px solid var(--accent); }
+  .foot .social { display: flex; gap: 18px; }
+  .foot .social a { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--ink-soft); }
+  .foot .social a:hover { color: var(--accent); }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <!-- EDIT ME: your name / brand -->
+    <a class="brand" href="#top">Ryan&nbsp;Rizqi&nbsp;Ramadhan<span>.</span></a>
+    <nav class="links">
+      <a href="#catalog">Catalog</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow mono reveal">Portfolio · Web Developer</div>
+      <!-- EDIT ME: your headline -->
+      <h1 class="reveal">A working catalog<br>of the <em>web's</em><br>building blocks.</h1>
+      <p class="lede reveal">I don't just list the kinds of websites I can build — I build one of each, live, so you can click through and use them. Below is the catalog.</p>
+      <div class="cta-row reveal">
+        <a class="btn primary" href="#catalog">Browse the catalog →</a>
+        <a class="btn ghost" href="#contact">Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CATALOG ===================== -->
+  <section id="catalog">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2>The Catalog</h2>
+        <span class="mono">08 specimens</span>
+      </div>
+      <p class="mono reveal" style="margin:0 0 4px">Each entry is a real, clickable demo. Live ones open in a new tab.</p>
+
+      <div class="catalog">
+
+        <!-- 01 Landing page -->
+        <a class="entry reveal" href="demos/landing/index.html" target="_blank" rel="noopener">
+          <span class="num">01</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect data-fill x="14" y="12" width="48" height="8"/><rect data-fill x="14" y="26" width="34" height="5"/><rect data-fill x="14" y="36" width="30" height="10"/><rect x="70" y="12" width="24" height="40" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/></svg>
+          </span>
+          <span>
+            <h3 class="title">Landing page</h3>
+            <p class="desc">A single focused page built to drive one action — sign up, buy, book. Punchy hero, clear call to action.</p>
+            <span class="tags"><span class="tag">marketing</span><span class="tag">conversion</span></span>
+          </span>
+          <span class="status live"><span class="dot">Live</span><span class="arrow">→</span></span>
+        </a>
+
+        <!-- 02 E-commerce -->
+        <a class="entry reveal" href="demos/ecommerce/index.html" target="_blank" rel="noopener">
+          <span class="num">02</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect data-fill x="12" y="14" width="18" height="18"/><rect data-fill x="34" y="14" width="18" height="18"/><rect data-fill x="56" y="14" width="18" height="18"/><rect data-fill x="12" y="40" width="18" height="18"/><rect data-fill x="34" y="40" width="18" height="18"/><rect x="82" y="10" width="16" height="54" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/></svg>
+          </span>
+          <span>
+            <h3 class="title">E-commerce store</h3>
+            <p class="desc">Product grid, product pages, and a working cart with running totals — all in demo mode (no real payment).</p>
+            <span class="tags"><span class="tag">shop</span><span class="tag">cart</span><span class="tag">demo mode</span></span>
+          </span>
+          <span class="status soon"><span class="dot">Soon</span><span class="arrow">→</span></span>
+        </a>
+
+        <!-- 03 Blog -->
+        <a class="entry reveal" href="demos/blog/index.html" target="_blank" rel="noopener">
+          <span class="num">03</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect data-fill x="14" y="12" width="80" height="10"/><rect data-fill x="14" y="28" width="80" height="4"/><rect data-fill x="14" y="36" width="80" height="4"/><rect data-fill x="14" y="44" width="60" height="4"/><rect data-fill x="14" y="56" width="40" height="4"/></svg>
+          </span>
+          <span>
+            <h3 class="title">Blog &amp; content</h3>
+            <p class="desc">An article index and a clean reading layout — the backbone of any content-driven or personal site.</p>
+            <span class="tags"><span class="tag">content</span><span class="tag">articles</span></span>
+          </span>
+          <span class="status soon"><span class="dot">Soon</span><span class="arrow">→</span></span>
+        </a>
+
+        <!-- 04 Form / booking -->
+        <a class="entry reveal" href="demos/booking/index.html" target="_blank" rel="noopener">
+          <span class="num">04</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect data-fill x="20" y="14" width="68" height="9"/><rect data-fill x="20" y="30" width="68" height="9"/><rect data-fill x="20" y="46" width="34" height="12"/></svg>
+          </span>
+          <span>
+            <h3 class="title">Form &amp; booking</h3>
+            <p class="desc">A multi-field form with live validation and a confirmation state — the pattern behind contact, signup and booking flows.</p>
+            <span class="tags"><span class="tag">forms</span><span class="tag">validation</span></span>
+          </span>
+          <span class="status soon"><span class="dot">Soon</span><span class="arrow">→</span></span>
+        </a>
+
+        <!-- 05 Dashboard -->
+        <a class="entry reveal" href="demos/dashboard/index.html" target="_blank" rel="noopener">
+          <span class="num">05</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect x="10" y="10" width="20" height="54" fill="none" stroke="currentColor" stroke-width="1" opacity=".3"/><rect data-fill x="38" y="12" width="26" height="16"/><rect data-fill x="68" y="12" width="26" height="16"/><rect data-fill x="38" y="34" width="56" height="28"/></svg>
+          </span>
+          <span>
+            <h3 class="title">Dashboard / admin</h3>
+            <p class="desc">The behind-the-scenes view: stat cards, a chart, and a data table. The kind of panel that runs a SaaS or ERP.</p>
+            <span class="tags"><span class="tag">saas</span><span class="tag">data</span><span class="tag">charts</span></span>
+          </span>
+          <span class="status soon"><span class="dot">Soon</span><span class="arrow">→</span></span>
+        </a>
+
+        <!-- 06 Web app -->
+        <a class="entry reveal" href="demos/webapp/index.html" target="_blank" rel="noopener">
+          <span class="num">06</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect data-fill x="20" y="14" width="68" height="8"/><rect data-fill x="20" y="28" width="68" height="8"/><rect data-fill x="20" y="42" width="68" height="8"/><rect x="20" y="14" width="8" height="8" fill="var(--paper)" stroke="currentColor" stroke-width="1"/></svg>
+          </span>
+          <span>
+            <h3 class="title">Web app (tool)</h3>
+            <p class="desc">A small interactive tool you actually use — a task manager that saves your data in the browser. This is where SaaS lives.</p>
+            <span class="tags"><span class="tag">interactive</span><span class="tag">saves data</span></span>
+          </span>
+          <span class="status soon"><span class="dot">Soon</span><span class="arrow">→</span></span>
+        </a>
+
+        <!-- 07 Directory -->
+        <a class="entry reveal" href="demos/directory/index.html" target="_blank" rel="noopener">
+          <span class="num">07</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect data-fill x="14" y="12" width="80" height="8"/><rect data-fill x="14" y="26" width="38" height="14"/><rect data-fill x="56" y="26" width="38" height="14"/><rect data-fill x="14" y="46" width="38" height="14"/><rect data-fill x="56" y="46" width="38" height="14"/></svg>
+          </span>
+          <span>
+            <h3 class="title">Directory / listing</h3>
+            <p class="desc">Searchable, filterable cards — the pattern behind job boards, real-estate sites and business directories.</p>
+            <span class="tags"><span class="tag">search</span><span class="tag">filters</span></span>
+          </span>
+          <span class="status soon"><span class="dot">Soon</span><span class="arrow">→</span></span>
+        </a>
+
+        <!-- 08 Restaurant / informational -->
+        <a class="entry reveal" href="demos/restaurant/index.html" target="_blank" rel="noopener">
+          <span class="num">08</span>
+          <span class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 108 74"><rect data-fill x="14" y="12" width="80" height="20"/><rect data-fill x="14" y="38" width="24" height="4"/><rect data-fill x="14" y="46" width="80" height="3"/><rect data-fill x="14" y="53" width="80" height="3"/><rect data-fill x="14" y="60" width="52" height="3"/></svg>
+          </span>
+          <span>
+            <h3 class="title">Restaurant / info site</h3>
+            <p class="desc">A classic static business site — hero, menu, hours, map. The most common small-business request there is.</p>
+            <span class="tags"><span class="tag">static</span><span class="tag">small business</span></span>
+          </span>
+          <span class="status soon"><span class="dot">Soon</span><span class="arrow">→</span></span>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head reveal"><h2>About</h2><span class="mono">TECHNICAL SKILLS</span></div>
+      <div class="about">
+        <div class="reveal">
+          <!-- EDIT ME: your own words -->
+          <p>I'm a web developer who learns by building. Rather than claim I can make any kind of site, I keep a public catalog of working examples — one for each pattern a client might need.</p>
+          <p>If you're hiring or just curious, open any specimen above and poke at it. Everything is hand-built and runs in your browser.</p>
+        </div>
+        <dl class="side reveal">
+          <dt>Backend</dt>
+          <dd>PHP · Laravel 11 (Jetstream, Eloquent, Service Layer) · C# / .NET 8 · RESTful architecture</dd>
+          <dt>Frontend</dt>
+          <dd>JavaScript · jQuery · Blade · DataTables · Select2 · HTML5 · CSS3</dd>
+          <dt>Desktop</dt>
+          <dd>WPF (.NET 8) · system-tray background services · SMTP integration</dd>
+          <dt>Databases</dt>
+          <dd>MySQL · SQL Server · PostgreSQL</dd>
+          <dt>Practices</dt>
+          <dd>Approval workflows · audit logging · soft deletes, multi-user role management · API</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT / FOOTER ===================== -->
+  <footer id="contact">
+    <div class="wrap foot">
+      <div>
+        <div class="mono" style="margin-bottom:14px">Let's build something</div>
+        <!-- EDIT ME: your email -->
+        <div class="big"><a class="mail" href="mailto:you@example.com">ryan.rizqiramadhan1@gmail.com</a></div>
+      </div>
+      <div class="social">
+        <!-- EDIT ME: your links -->
+        <a href="https://ryanrizqi.github.io/ryan-portfolio/" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.fiverr.com/fixshie" target="_blank" rel="noopener">Fiverr</a>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+  // Scroll reveal — respects reduced-motion via CSS
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Form & booking — Coming soon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Space+Mono&display=swap" rel="stylesheet" />
+<style>
+  :root{ --paper:#EDE9E0; --ink:#201E1A; --soft:#5B564E; --line:#CFC8B8; --accent:#2B4CF0; }
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);
+    font-family:"Space Mono",monospace;display:flex;align-items:center;justify-content:center;padding:28px;}
+  .card{max-width:560px;text-align:center;}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:22px;}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(38px,9vw,72px);line-height:.98;margin:0 0 8px;}
+  h1 em{font-style:normal;color:var(--accent);}
+  .sub{font-size:14px;color:var(--soft);line-height:1.6;margin:18px auto 34px;max-width:44ch;}
+  .back{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
+    border:1.5px solid var(--ink);padding:12px 20px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;transition:.2s;}
+  .back:hover{background:var(--ink);color:var(--paper);}
+  .bar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;max-width:220px;margin:0 auto 30px;}
+  .bar i{display:block;height:100%;width:38%;background:var(--accent);}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="eyebrow">Specimen 04 / 08</div>
+    <h1>Form & booking<br><em>in progress.</em></h1>
+    <div class="bar"><i></i></div>
+    <p class="sub">This demo is being built. Check back soon — or browse the specimens that are already live.</p>
+    <a class="back" href="../../index.html">← Back to the catalog</a>
+  </div>
+</body>
+</html>
