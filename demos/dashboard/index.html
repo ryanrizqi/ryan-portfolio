@@ -3,35 +3,441 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dashboard / admin — Coming soon</title>
+<title>Meridian Ops — Admin Dashboard</title>
+<meta name="description" content="An ERP-style operations dashboard with an approvals queue and live audit log. Portfolio demo." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Space+Mono&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
-  :root{ --paper:#EDE9E0; --ink:#201E1A; --soft:#5B564E; --line:#CFC8B8; --accent:#2B4CF0; }
+  :root{
+    --sidebar-bg:#17141F; --sidebar-ink:#C9C6D6; --sidebar-muted:#6F6B80;
+    --sidebar-active:rgba(91,84,232,.18); --sidebar-active-ink:#FFFFFF;
+    --app-bg:#F4F5F8; --surface:#FFFFFF; --ink:#191C22; --muted:#6A7180; --line:#E7E9EF;
+    --accent:#5B54E8; --accent-soft:#EDECFD;
+    --ok:#159F5B; --ok-bg:#E4F6EC; --warn:#C77A12; --warn-bg:#FBF1E1; --danger:#D4483B; --danger-bg:#FBE9E7; --info:#2E6FE0; --info-bg:#E7F0FE;
+    --ui:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
   *{box-sizing:border-box;}
-  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);
-    font-family:"Space Mono",monospace;display:flex;align-items:center;justify-content:center;padding:28px;}
-  .card{max-width:560px;text-align:center;}
-  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:22px;}
-  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.02em;
-    font-size:clamp(38px,9vw,72px);line-height:.98;margin:0 0 8px;}
-  h1 em{font-style:normal;color:var(--accent);}
-  .sub{font-size:14px;color:var(--soft);line-height:1.6;margin:18px auto 34px;max-width:44ch;}
-  .back{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
-    border:1.5px solid var(--ink);padding:12px 20px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;transition:.2s;}
-  .back:hover{background:var(--ink);color:var(--paper);}
-  .bar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;max-width:220px;margin:0 auto 30px;}
-  .bar i{display:block;height:100%;width:38%;background:var(--accent);}
+  body{margin:0;background:var(--app-bg);color:var(--ink);font-family:var(--ui);display:flex;flex-direction:column;min-height:100vh;-webkit-font-smoothing:antialiased;}
+  a{color:inherit;}
+
+  .demobar{background:var(--accent);color:#fff;font-size:12.5px;font-weight:500;text-align:center;padding:8px 16px;}
+  .demobar a{color:#fff;text-decoration:underline;text-underline-offset:2px;}
+
+  .app{flex:1;display:grid;grid-template-columns:248px 1fr;min-height:0;}
+  @media (max-width:860px){.app{grid-template-columns:1fr;}}
+
+  /* ---------- sidebar ---------- */
+  .side{background:var(--sidebar-bg);color:var(--sidebar-ink);display:flex;flex-direction:column;padding:20px 16px;}
+  @media (max-width:860px){.side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 14px;gap:6px;}.side .navlabel,.side .spacer,.side .whoami{display:none;}.side .brand{padding:0 12px 0 4px;}}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px;}
+  .brand .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#8f89ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;}
+  .brand b{color:#fff;font-size:15px;letter-spacing:-.01em;}
+  .brand small{display:block;color:var(--sidebar-muted);font-size:11px;font-weight:500;}
+  .navlabel{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sidebar-muted);padding:14px 8px 8px;}
+  .navitem{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:var(--sidebar-ink);font-family:inherit;font-size:14px;font-weight:500;padding:10px 10px;border-radius:9px;cursor:pointer;text-align:left;transition:.15s;}
+  @media (max-width:860px){.navitem{width:auto;}}
+  .navitem:hover{background:rgba(255,255,255,.05);color:#fff;}
+  .navitem.active{background:var(--sidebar-active);color:var(--sidebar-active-ink);}
+  .navitem .ic{width:18px;height:18px;flex:none;opacity:.9;}
+  .navitem .badge{margin-left:auto;background:var(--accent);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 6px;font-family:var(--mono);}
+  @media (max-width:860px){.navitem .badge{margin-left:6px;}}
+  .side .spacer{flex:1;}
+  .whoami{display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid rgba(255,255,255,.07);margin-top:8px;}
+  .whoami .av{width:32px;height:32px;border-radius:50%;background:#3a3550;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;}
+  .whoami b{color:#fff;font-size:13px;display:block;}
+  .whoami small{color:var(--sidebar-muted);font-size:11px;}
+
+  /* ---------- main ---------- */
+  .main{overflow:auto;min-width:0;}
+  .topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--app-bg) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:16px 28px;}
+  .topbar h1{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0;}
+  .topbar .sub{color:var(--muted);font-size:13px;margin-top:1px;}
+  .search{margin-left:auto;position:relative;}
+  .search input{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 12px 9px 34px;font-family:inherit;font-size:13.5px;width:230px;color:var(--ink);}
+  .search input:focus{outline:2px solid var(--accent);outline-offset:0;}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);}
+  .rolepill{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:7px 12px;border-radius:99px;}
+  @media (max-width:620px){.search input{width:130px;} .rolepill{display:none;}}
+
+  .content{padding:26px 28px 60px;}
+  .view{display:none;}
+  .view.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){.view.active{animation:none;}}
+
+  /* KPI cards */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+  @media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.kpis{grid-template-columns:1fr;}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;}
+  .kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:8px;}
+  .kpi .val{font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-.02em;margin:10px 0 4px;}
+  .kpi .delta{font-size:12px;font-weight:600;display:inline-flex;gap:5px;align-items:center;}
+  .delta.up{color:var(--ok);} .delta.down{color:var(--danger);}
+  .kpi .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-left:auto;font-weight:700;}
+
+  /* charts row */
+  .charts{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:22px;}
+  @media (max-width:900px){.charts{grid-template-columns:1fr;}}
+  .card h3{font-size:14.5px;font-weight:600;margin:0 0 2px;}
+  .card .cap{font-size:12.5px;color:var(--muted);margin:0 0 16px;}
+  .chart-svg{width:100%;height:180px;display:block;overflow:visible;}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:180px;padding-top:10px;}
+  .bar{flex:1;height:100%;background:var(--accent-soft);border-radius:6px 6px 0 0;position:relative;}
+  .bar>i{position:absolute;bottom:0;left:0;right:0;background:var(--accent);border-radius:6px 6px 0 0;}
+  .bar span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);font-family:var(--mono);}
+  .bar:hover>i{background:#7b74ff;}
+
+  /* tables */
+  .tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .tablewrap .thead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);}
+  .tablewrap .thead h3{margin:0;}
+  .scroll-x{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;min-width:520px;}
+  th,td{text-align:left;padding:13px 18px;font-size:13.5px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FAFAFD;}
+  td.mono,.amount{font-family:var(--mono);}
+  .who{display:flex;align-items:center;gap:10px;}
+  .who .av{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none;}
+  .tag{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;}
+  .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .tag.ok{color:var(--ok);background:var(--ok-bg);} .tag.warn{color:var(--warn);background:var(--warn-bg);}
+  .tag.info{color:var(--info);background:var(--info-bg);} .tag.danger{color:var(--danger);background:var(--danger-bg);}
+
+  .btn{font-family:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:.15s;}
+  .btn:hover{border-color:var(--muted);}
+  .btn.approve{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .btn.approve:hover{background:#4a43d8;}
+  .btn.reject{color:var(--danger);}
+  .btn.reject:hover{background:var(--danger-bg);border-color:var(--danger);}
+  .rowbtns{display:flex;gap:8px;justify-content:flex-end;}
+
+  .empty{padding:44px 18px;text-align:center;color:var(--muted);font-size:14px;}
+
+  /* audit log */
+  .log{list-style:none;margin:0;padding:0;}
+  .log li{display:flex;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:13.5px;align-items:flex-start;}
+  .log li:last-child{border-bottom:none;}
+  .log .dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;}
+  .log .time{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap;}
+  .log b{font-weight:600;}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="eyebrow">Specimen 05 / 08</div>
-    <h1>Dashboard / admin<br><em>in progress.</em></h1>
-    <div class="bar"><i></i></div>
-    <p class="sub">This demo is being built. Check back soon — or browse the specimens that are already live.</p>
-    <a class="back" href="../../index.html">← Back to the catalog</a>
+
+<div class="demobar">📊 Demo admin dashboard — the approvals queue &amp; audit log are fully interactive (data lives in your browser only). <a href="../../index.html">← Back to catalog</a></div>
+
+<div class="app">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">M</div>
+      <div><b>Meridian Ops</b><small>Operations console</small></div>
+    </div>
+
+    <div class="navlabel">Workspace</div>
+    <button class="navitem active" data-view="overview">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      Overview
+    </button>
+    <button class="navitem" data-view="approvals">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Approvals
+      <span class="badge" id="apprBadge">5</span>
+    </button>
+    <button class="navitem" data-view="audit">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+      Audit log
+    </button>
+    <button class="navitem" data-view="team">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      Team
+    </button>
+
+    <div class="spacer"></div>
+    <div class="whoami">
+      <div class="av">RR</div>
+      <div><b>Ryan R.</b><small>Administrator</small></div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Overview</h1>
+        <div class="sub" id="pageSub"></div>
+      </div>
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="searchBox" type="text" placeholder="Search…" aria-label="Search" />
+      </div>
+      <span class="rolepill">Role: Admin</span>
+    </div>
+
+    <div class="content">
+
+      <!-- ---------- OVERVIEW ---------- -->
+      <section class="view active" id="view-overview">
+        <div class="kpis">
+          <div class="card kpi">
+            <div style="display:flex"><span class="lbl">Revenue (MTD)</span><span class="ic" style="background:var(--ok-bg);color:var(--ok)">$</span></div>
+            <div class="val">$48,290</div>
+            <span class="delta up">▲ 12.4% <span style="color:var(--muted);font-weight:500">vs last month</span></span>
+          </div>
+          <div class="card kpi">
+            <div style="display:flex"><span class="lbl">Orders</span><span class="ic" style="background:var(--info-bg);color:var(--info)">◫</span></div>
+            <div class="val">1,284</div>
+            <span class="delta up">▲ 8.1% <span style="color:var(--muted);font-weight:500">vs last month</span></span>
+          </div>
+          <div class="card kpi">
+            <div style="display:flex"><span class="lbl">Pending approvals</span><span class="ic" style="background:var(--warn-bg);color:var(--warn)">!</span></div>
+            <div class="val" id="kpiPending">5</div>
+            <span class="delta down">needs review</span>
+          </div>
+          <div class="card kpi">
+            <div style="display:flex"><span class="lbl">Active users</span><span class="ic" style="background:var(--accent-soft);color:var(--accent)">☺</span></div>
+            <div class="val">342</div>
+            <span class="delta up">▲ 3.6% <span style="color:var(--muted);font-weight:500">vs last week</span></span>
+          </div>
+        </div>
+
+        <div class="charts">
+          <div class="card">
+            <h3>Revenue trend</h3>
+            <p class="cap">Last 12 weeks · demo data</p>
+            <svg class="chart-svg" id="areaChart" viewBox="0 0 560 180" preserveAspectRatio="none" role="img" aria-label="Revenue trend line chart"></svg>
+          </div>
+          <div class="card">
+            <h3>Orders by day</h3>
+            <p class="cap">This week</p>
+            <div class="bars" id="barChart"></div>
+          </div>
+        </div>
+
+        <div class="tablewrap">
+          <div class="thead"><h3>Recent orders</h3><span class="tag info">live feed</span></div>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- APPROVALS ---------- -->
+      <section class="view" id="view-approvals">
+        <div class="tablewrap">
+          <div class="thead"><h3>Approval queue</h3><span class="tag warn" id="apprCount">5 pending</span></div>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>Request</th><th>Requested by</th><th>Type</th><th style="text-align:right">Amount</th><th style="text-align:right">Action</th></tr></thead>
+              <tbody id="apprBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="apprEmpty" style="display:none">✓ All caught up — no requests waiting for review.</div>
+        </div>
+      </section>
+
+      <!-- ---------- AUDIT LOG ---------- -->
+      <section class="view" id="view-audit">
+        <div class="tablewrap">
+          <div class="thead"><h3>Audit log</h3><span class="tag ok">append-only</span></div>
+          <ul class="log" id="logList"></ul>
+        </div>
+      </section>
+
+      <!-- ---------- TEAM ---------- -->
+      <section class="view" id="view-team">
+        <div class="tablewrap">
+          <div class="thead"><h3>Team members</h3><span class="tag info" id="teamCount"></span></div>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody id="teamBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
   </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const el = (t,c,h) => { const e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e; };
+  const initials = n => n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  const money = n => "$"+n.toLocaleString();
+  const now = () => new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  const dateStr = () => new Date().toLocaleDateString([], {weekday:"long",month:"short",day:"numeric"});
+
+  /* ---------- seed data ---------- */
+  let approvals = [
+    {id:"REQ-4021", who:"Dewi Anggraini", type:"Purchase order", amount:2450},
+    {id:"REQ-4022", who:"Budi Santoso",   type:"Expense claim",  amount:180},
+    {id:"REQ-4023", who:"Sinta Melati",   type:"Vendor invoice", amount:6120},
+    {id:"REQ-4024", who:"Agus Pratama",   type:"Refund",         amount:95},
+    {id:"REQ-4025", who:"Maya Kusuma",    type:"Purchase order", amount:3300},
+  ];
+  const orders = [
+    {id:"#10241", who:"Nadia Putri",   status:["ok","Paid"],         amount:129},
+    {id:"#10240", who:"Rangga Wijaya", status:["warn","Pending"],    amount:349},
+    {id:"#10239", who:"Lestari Dewi",  status:["ok","Paid"],         amount:79},
+    {id:"#10238", who:"Fajar Nugroho", status:["info","Shipped"],    amount:512},
+    {id:"#10237", who:"Citra Ayu",     status:["danger","Refunded"], amount:60},
+  ];
+  const team = [
+    {who:"Ryan R. Ramadhan", email:"ryan@meridian.app", role:["Admin","danger"], status:["ok","Active"]},
+    {who:"Dewi Anggraini",   email:"dewi@meridian.app", role:["Manager","info"], status:["ok","Active"]},
+    {who:"Budi Santoso",     email:"budi@meridian.app", role:["Staff","warn"],   status:["ok","Active"]},
+    {who:"Sinta Melati",     email:"sinta@meridian.app",role:["Staff","warn"],   status:["info","Invited"]},
+    {who:"Agus Pratama",     email:"agus@meridian.app", role:["Manager","info"], status:["ok","Active"]},
+  ];
+  let log = [
+    {dot:"var(--info)", html:"<b>Ryan R.</b> signed in from a new device", t:"08:12"},
+    {dot:"var(--ok)",   html:"<b>Dewi A.</b> approved <b>REQ-4019</b> (Purchase order · $1,900)", t:"08:40"},
+    {dot:"var(--warn)", html:"<b>System</b> flagged <b>REQ-4023</b> for exceeding limit", t:"09:03"},
+  ];
+
+  /* ---------- overview ---------- */
+  function renderOrders(){
+    const b=$("#ordersBody"); b.innerHTML="";
+    orders.forEach(o=>{
+      const tr=el("tr");
+      tr.innerHTML =
+        `<td class="mono">${o.id}</td>`+
+        `<td><div class="who"><span class="av">${initials(o.who)}</span>${o.who}</div></td>`+
+        `<td><span class="tag ${o.status[0]}">${o.status[1]}</span></td>`+
+        `<td class="amount" style="text-align:right">${money(o.amount)}</td>`;
+      b.appendChild(tr);
+    });
+  }
+  function areaChart(){
+    const data=[18,24,21,30,28,36,33,41,38,46,44,52];
+    const W=560,H=180,pad=8,max=Math.max(...data)*1.15,min=0;
+    const x=i=>i*(W/(data.length-1));
+    const y=v=>H-pad-((v-min)/(max-min))*(H-pad*2);
+    let d="M0 "+y(data[0]); data.forEach((v,i)=>{ d+=" L"+x(i).toFixed(1)+" "+y(v).toFixed(1); });
+    const area=d+` L${W} ${H} L0 ${H} Z`;
+    $("#areaChart").innerHTML=
+      `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+         <stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/>
+         <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+       <path d="${area}" fill="url(#g)"/>
+       <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`+
+      data.map((v,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.5" fill="var(--accent)"/>`).join("");
+  }
+  function barChart(){
+    const data=[{d:"Mon",v:42},{d:"Tue",v:58},{d:"Wed",v:37},{d:"Thu",v:64},{d:"Fri",v:71},{d:"Sat",v:49},{d:"Sun",v:30}];
+    const max=Math.max(...data.map(d=>d.v));
+    const wrap=$("#barChart"); wrap.innerHTML="";
+    data.forEach(d=>{
+      const bar=el("div","bar");
+      bar.innerHTML=`<i style="height:${(d.v/max*100).toFixed(0)}%"></i><span>${d.d}</span>`;
+      wrap.appendChild(bar);
+    });
+  }
+
+  /* ---------- approvals ---------- */
+  function renderApprovals(){
+    const b=$("#apprBody"); b.innerHTML="";
+    approvals.forEach(a=>{
+      const tr=el("tr"); tr.dataset.search=(a.id+" "+a.who+" "+a.type).toLowerCase();
+      tr.innerHTML=
+        `<td class="mono">${a.id}</td>`+
+        `<td><div class="who"><span class="av">${initials(a.who)}</span>${a.who}</div></td>`+
+        `<td>${a.type}</td>`+
+        `<td class="amount" style="text-align:right">${money(a.amount)}</td>`+
+        `<td><div class="rowbtns">
+            <button class="btn approve" data-act="approve" data-id="${a.id}">Approve</button>
+            <button class="btn reject"  data-act="reject"  data-id="${a.id}">Reject</button>
+         </div></td>`;
+      b.appendChild(tr);
+    });
+    const n=approvals.length;
+    $("#apprBadge").textContent=n;
+    $("#apprBadge").style.display=n?"flex":"none";
+    $("#kpiPending").textContent=n;
+    $("#apprCount").textContent=n+" pending";
+    $("#apprEmpty").style.display=n?"none":"block";
+  }
+  function decide(id, act){
+    const item=approvals.find(a=>a.id===id); if(!item) return;
+    approvals=approvals.filter(a=>a.id!==id);
+    const ok = act==="approve";
+    log.unshift({
+      dot: ok?"var(--ok)":"var(--danger)",
+      html:`<b>Ryan R.</b> ${ok?"approved":"rejected"} <b>${item.id}</b> (${item.type} · ${money(item.amount)})`,
+      t: now()
+    });
+    renderApprovals(); renderLog();
+  }
+  $("#apprBody").addEventListener("click", e=>{
+    const btn=e.target.closest("button[data-act]"); if(!btn) return;
+    decide(btn.dataset.id, btn.dataset.act);
+  });
+
+  /* ---------- audit + team ---------- */
+  function renderLog(){
+    const ul=$("#logList"); ul.innerHTML="";
+    log.forEach(l=>{
+      const li=el("li");
+      li.innerHTML=`<span class="dot" style="background:${l.dot}"></span><span>${l.html}</span><span class="time">${l.t}</span>`;
+      ul.appendChild(li);
+    });
+  }
+  function renderTeam(){
+    const b=$("#teamBody"); b.innerHTML="";
+    team.forEach(m=>{
+      const tr=el("tr"); tr.dataset.search=(m.who+" "+m.email+" "+m.role[0]).toLowerCase();
+      tr.innerHTML=
+        `<td><div class="who"><span class="av">${initials(m.who)}</span>${m.who}</div></td>`+
+        `<td class="mono" style="color:var(--muted)">${m.email}</td>`+
+        `<td><span class="tag ${m.role[1]}">${m.role[0]}</span></td>`+
+        `<td><span class="tag ${m.status[0]}">${m.status[1]}</span></td>`;
+      b.appendChild(tr);
+    });
+    $("#teamCount").textContent=team.length+" members";
+  }
+
+  /* ---------- view switching ---------- */
+  const subs={overview:()=>"Today · "+dateStr(), approvals:()=>"Requests awaiting your review", audit:()=>"Every action, timestamped", team:()=>"People with access to this workspace"};
+  const titles={overview:"Overview",approvals:"Approvals",audit:"Audit log",team:"Team"};
+  document.querySelectorAll(".navitem").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const v=btn.dataset.view;
+      document.querySelectorAll(".navitem").forEach(n=>n.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));
+      $("#view-"+v).classList.add("active");
+      $("#pageTitle").textContent=titles[v];
+      $("#pageSub").textContent=subs[v]();
+      $("#searchBox").value=""; filter("");
+    });
+  });
+
+  /* ---------- search (filters active view's table) ---------- */
+  function filter(q){
+    q=q.toLowerCase();
+    const active=document.querySelector(".view.active");
+    active.querySelectorAll("tbody tr[data-search]").forEach(tr=>{
+      tr.style.display = tr.dataset.search.includes(q) ? "" : "none";
+    });
+  }
+  $("#searchBox").addEventListener("input", e=>filter(e.target.value));
+
+  /* ---------- init ---------- */
+  $("#pageSub").textContent="Today · "+dateStr();
+  renderOrders(); areaChart(); barChart();
+  renderApprovals(); renderLog(); renderTeam();
+})();
+</script>
 </body>
 </html>
