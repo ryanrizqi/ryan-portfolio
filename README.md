@@ -33,4 +33,3 @@ See the step-by-step GitHub Pages guide your assistant provided. Short version:
 2. Settings → Pages → deploy from `main` branch, root.
 3. Your site goes live at `https://<username>.github.io/<repo>/`.
 
-Every time you finish a new demo, replace the placeholder file and push again.
