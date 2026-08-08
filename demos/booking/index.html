@@ -3,35 +3,316 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Form & booking — Coming soon</title>
+<title>Lumen Studio — book an appointment</title>
+<meta name="description" content="A multi-step booking form with live validation. Portfolio demo." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Space+Mono&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-  :root{ --paper:#EDE9E0; --ink:#201E1A; --soft:#5B564E; --line:#CFC8B8; --accent:#2B4CF0; }
+  :root{
+    --bg:#F7F4F1; --surface:#FFFFFF; --ink:#2A2530; --muted:#786F7C; --line:#EAE3E0;
+    --accent:#8A4F6D; --accent-dark:#733F5A; --accent-soft:#F4E9EF; --ok:#3E8E6E; --err:#C0483C;
+    --display:"Cormorant Garamond",Georgia,serif; --ui:"Inter",system-ui,sans-serif;
+  }
   *{box-sizing:border-box;}
-  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);
-    font-family:"Space Mono",monospace;display:flex;align-items:center;justify-content:center;padding:28px;}
-  .card{max-width:560px;text-align:center;}
-  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:22px;}
-  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.02em;
-    font-size:clamp(38px,9vw,72px);line-height:.98;margin:0 0 8px;}
-  h1 em{font-style:normal;color:var(--accent);}
-  .sub{font-size:14px;color:var(--soft);line-height:1.6;margin:18px auto 34px;max-width:44ch;}
-  .back{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
-    border:1.5px solid var(--ink);padding:12px 20px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;transition:.2s;}
-  .back:hover{background:var(--ink);color:var(--paper);}
-  .bar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;max-width:220px;margin:0 auto 30px;}
-  .bar i{display:block;height:100%;width:38%;background:var(--accent);}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;}
+  a{color:inherit;}
+
+  .demobar{background:var(--accent);color:#fff;font-size:12.5px;font-weight:500;text-align:center;padding:8px 16px;}
+  .demobar a{color:#fff;text-decoration:underline;text-underline-offset:2px;}
+
+  .page{max-width:640px;margin:0 auto;padding:34px 22px 70px;}
+  .brand{text-align:center;margin-bottom:26px;}
+  .brand .name{font-family:var(--display);font-size:34px;font-weight:600;letter-spacing:.02em;}
+  .brand .sub{font-size:13px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin-top:2px;}
+
+  /* stepper */
+  .steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:28px;}
+  .stepdot{display:flex;align-items:center;gap:10px;}
+  .stepdot .num{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--muted);transition:.2s;}
+  .stepdot .lbl{font-size:12.5px;color:var(--muted);font-weight:500;}
+  .stepdot.active .num{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .stepdot.active .lbl{color:var(--ink);}
+  .stepdot.done .num{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+  .steps .barline{width:34px;height:1.5px;background:var(--line);margin:0 12px;}
+  @media (max-width:520px){.stepdot .lbl{display:none;} .steps .barline{width:24px;}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;}
+  .step{display:none;animation:fade .25s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){.step.active{animation:none;}}
+  .step h2{font-family:var(--display);font-size:27px;font-weight:600;margin:0 0 4px;}
+  .step .hint{font-size:14px;color:var(--muted);margin:0 0 22px;}
+
+  /* service options */
+  .opt{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:12px;padding:15px 16px;cursor:pointer;margin-bottom:11px;transition:.15s;}
+  .opt:hover{border-color:var(--accent);}
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft);}
+  .opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;position:relative;transition:.15s;}
+  .opt.sel .radio{border-color:var(--accent);}
+  .opt.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent);}
+  .opt .oinfo{flex:1;}
+  .opt .oinfo b{font-weight:600;font-size:15px;}
+  .opt .oinfo small{display:block;color:var(--muted);font-size:13px;}
+  .opt .price{font-weight:700;font-size:15px;}
+
+  /* date + slots */
+  .field{margin-bottom:20px;}
+  label.flabel{display:block;font-size:13px;font-weight:600;margin-bottom:7px;}
+  input[type=date],input[type=text],input[type=email],input[type=tel]{
+    width:100%;font-family:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);}
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  input.invalid{border-color:var(--err);}
+  input.invalid:focus{box-shadow:0 0 0 3px #f6e4e2;}
+  .err{color:var(--err);font-size:12.5px;margin-top:6px;min-height:16px;display:block;}
+
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  @media (max-width:460px){.slots{grid-template-columns:repeat(2,1fr);}}
+  .slot{font-family:inherit;font-size:14px;font-weight:500;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;transition:.15s;}
+  .slot:hover{border-color:var(--accent);}
+  .slot.sel{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+  /* nav buttons */
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;}
+  .btn{font-family:inherit;font-size:15px;font-weight:600;padding:13px 24px;border-radius:11px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s;}
+  .btn:hover{border-color:var(--muted);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;margin-left:auto;}
+  .btn.primary:hover{background:var(--accent-dark);}
+  .btn.primary:disabled{opacity:.45;cursor:not-allowed;background:var(--accent);}
+  .btn.ghost{visibility:hidden;}
+
+  /* summary / confirm */
+  .summary{background:var(--accent-soft);border-radius:12px;padding:18px 20px;margin-bottom:8px;}
+  .summary .srow{display:flex;justify-content:space-between;padding:7px 0;font-size:14.5px;border-bottom:1px solid rgba(138,79,109,.15);}
+  .summary .srow:last-child{border-bottom:none;}
+  .summary .srow span:first-child{color:var(--muted);}
+  .summary .srow b{font-weight:600;}
+  .confirm-wrap{text-align:center;padding:12px 0;}
+  .check{width:66px;height:66px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+  .check svg{width:32px;height:32px;color:var(--accent);}
+  .confirm-wrap h2{font-family:var(--display);font-size:30px;font-weight:600;margin:0 0 6px;}
+  .confirm-wrap p{color:var(--muted);margin:0 0 22px;}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;}
+  footer a{text-decoration:none;border-bottom:1px solid var(--accent);}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="eyebrow">Specimen 04 / 08</div>
-    <h1>Form & booking<br><em>in progress.</em></h1>
-    <div class="bar"><i></i></div>
-    <p class="sub">This demo is being built. Check back soon — or browse the specimens that are already live.</p>
-    <a class="back" href="../../index.html">← Back to the catalog</a>
+
+<div class="demobar">📝 Demo booking form — validation &amp; confirmation are real; no appointment is actually made. <a href="../../index.html">← Back to catalog</a></div>
+
+<div class="page">
+  <div class="brand">
+    <div class="name">Lumen Studio</div>
+    <div class="sub">Hair · Book online</div>
   </div>
+
+  <div class="steps" id="stepper">
+    <div class="stepdot active" data-s="1"><span class="num">1</span><span class="lbl">Service</span></div>
+    <span class="barline"></span>
+    <div class="stepdot" data-s="2"><span class="num">2</span><span class="lbl">Date &amp; time</span></div>
+    <span class="barline"></span>
+    <div class="stepdot" data-s="3"><span class="num">3</span><span class="lbl">Your details</span></div>
+  </div>
+
+  <div class="card">
+
+    <!-- STEP 1 -->
+    <section class="step active" id="step1">
+      <h2>Choose a service</h2>
+      <p class="hint">Select the appointment you'd like to book.</p>
+      <div id="services"></div>
+      <div class="nav">
+        <button class="btn ghost" type="button">Back</button>
+        <button class="btn primary" id="next1" type="button" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" id="step2">
+      <h2>Pick a date &amp; time</h2>
+      <p class="hint">We're open Tuesday–Saturday.</p>
+      <div class="field">
+        <label class="flabel" for="date">Date</label>
+        <input type="date" id="date" />
+        <span class="err" id="dateErr"></span>
+      </div>
+      <div class="field">
+        <label class="flabel">Available times</label>
+        <div class="slots" id="slots"></div>
+      </div>
+      <div class="nav">
+        <button class="btn" id="back2" type="button">Back</button>
+        <button class="btn primary" id="next2" type="button" disabled>Continue</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step" id="step3">
+      <h2>Your details</h2>
+      <p class="hint">So we can confirm your appointment.</p>
+      <div class="field">
+        <label class="flabel" for="name">Full name</label>
+        <input type="text" id="name" placeholder="Jane Doe" autocomplete="name" />
+        <span class="err" id="nameErr"></span>
+      </div>
+      <div class="field">
+        <label class="flabel" for="email">Email</label>
+        <input type="email" id="email" placeholder="jane@email.com" autocomplete="email" />
+        <span class="err" id="emailErr"></span>
+      </div>
+      <div class="field">
+        <label class="flabel" for="phone">Phone</label>
+        <input type="tel" id="phone" placeholder="0812 3456 7890" autocomplete="tel" />
+        <span class="err" id="phoneErr"></span>
+      </div>
+      <div class="nav">
+        <button class="btn" id="back3" type="button">Back</button>
+        <button class="btn primary" id="submitBtn" type="button" disabled>Confirm booking</button>
+      </div>
+    </section>
+
+    <!-- CONFIRMATION -->
+    <section class="step" id="done">
+      <div class="confirm-wrap">
+        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h2>You're booked!</h2>
+        <p>A confirmation would normally be emailed to you.</p>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="nav">
+        <button class="btn primary" id="again" type="button" style="margin:0 auto;">Book another</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>A booking-form demo · <a href="../../index.html">back to catalog</a></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const money = n => "$"+n;
+
+  const services = [
+    {id:"cut",   name:"Signature Cut",   dur:"45 min", price:40},
+    {id:"color", name:"Color & Gloss",   dur:"90 min", price:95},
+    {id:"style", name:"Blowout & Style", dur:"30 min", price:35},
+    {id:"treat", name:"Deep Treatment",  dur:"60 min", price:55},
+  ];
+  const times = ["9:00 AM","10:30 AM","12:00 PM","1:30 PM","3:00 PM","4:30 PM"];
+
+  const data = {service:null, date:"", time:"", name:"", email:"", phone:""};
+  let step = 1;
+
+  /* ---------- step 1: services ---------- */
+  const sc = $("#services");
+  services.forEach(s=>{
+    const div = document.createElement("div");
+    div.className = "opt"; div.dataset.id = s.id;
+    div.innerHTML = `<span class="radio"></span>
+      <span class="oinfo"><b>${s.name}</b><small>${s.dur}</small></span>
+      <span class="price">${money(s.price)}</span>`;
+    sc.appendChild(div);
+  });
+  sc.addEventListener("click", e=>{
+    const opt = e.target.closest(".opt"); if(!opt) return;
+    document.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+    opt.classList.add("sel");
+    data.service = services.find(s=>s.id===opt.dataset.id);
+    $("#next1").disabled = false;
+  });
+
+  /* ---------- step 2: date + slots ---------- */
+  const dateInput = $("#date");
+  const today = new Date(); today.setHours(0,0,0,0);
+  dateInput.min = today.toISOString().split("T")[0];
+  const slotsWrap = $("#slots");
+  times.forEach(t=>{
+    const b = document.createElement("button");
+    b.className="slot"; b.type="button"; b.textContent=t; b.dataset.t=t;
+    slotsWrap.appendChild(b);
+  });
+  slotsWrap.addEventListener("click", e=>{
+    const s = e.target.closest(".slot"); if(!s) return;
+    document.querySelectorAll(".slot").forEach(x=>x.classList.remove("sel"));
+    s.classList.add("sel"); data.time = s.dataset.t; validateStep2();
+  });
+  dateInput.addEventListener("input", ()=>{
+    data.date = dateInput.value;
+    const err = $("#dateErr");
+    if(data.date){
+      const day = new Date(data.date+"T00:00").getDay(); // 0 Sun ... 6 Sat
+      if(day===0 || day===1){ err.textContent="We're closed Sundays and Mondays — pick another day."; dateInput.classList.add("invalid"); data.dateOk=false; }
+      else { err.textContent=""; dateInput.classList.remove("invalid"); data.dateOk=true; }
+    } else { data.dateOk=false; }
+    validateStep2();
+  });
+  function validateStep2(){ $("#next2").disabled = !(data.dateOk && data.time); }
+
+  /* ---------- step 3: validation ---------- */
+  const rules = {
+    name:  v => v.trim().length >= 2 || "Please enter your name.",
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || "Enter a valid email address.",
+    phone: v => v.replace(/\D/g,"").length >= 8 || "Enter a valid phone number.",
+  };
+  ["name","email","phone"].forEach(f=>{
+    const input = $("#"+f), err = $("#"+f+"Err");
+    input.addEventListener("input", ()=>{
+      data[f] = input.value;
+      const res = rules[f](input.value);
+      if(res === true){ err.textContent=""; input.classList.remove("invalid"); }
+      else if(input.value !== ""){ err.textContent=res; input.classList.add("invalid"); }
+      else { err.textContent=""; input.classList.remove("invalid"); }
+      validateStep3();
+    });
+  });
+  function validateStep3(){
+    const ok = ["name","email","phone"].every(f => rules[f]($("#"+f).value) === true);
+    $("#submitBtn").disabled = !ok;
+  }
+
+  /* ---------- step navigation ---------- */
+  function show(n){
+    step = n;
+    document.querySelectorAll(".step").forEach(s=>s.classList.remove("active"));
+    if(n<=3) $("#step"+n).classList.add("active"); else $("#done").classList.add("active");
+    document.querySelectorAll(".stepdot").forEach(d=>{
+      const s = +d.dataset.s;
+      d.classList.toggle("active", s===n);
+      d.classList.toggle("done", s<n);
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  $("#next1").addEventListener("click", ()=>show(2));
+  $("#next2").addEventListener("click", ()=>show(3));
+  $("#back2").addEventListener("click", ()=>show(1));
+  $("#back3").addEventListener("click", ()=>show(2));
+
+  $("#submitBtn").addEventListener("click", ()=>{
+    const niceDate = new Date(data.date+"T00:00").toLocaleDateString([], {weekday:"long", month:"long", day:"numeric"});
+    $("#summary").innerHTML =
+      `<div class="srow"><span>Service</span><b>${data.service.name}</b></div>
+       <div class="srow"><span>Duration</span><b>${data.service.dur}</b></div>
+       <div class="srow"><span>When</span><b>${niceDate} · ${data.time}</b></div>
+       <div class="srow"><span>Name</span><b>${data.name}</b></div>
+       <div class="srow"><span>Contact</span><b>${data.email}</b></div>
+       <div class="srow"><span>Total</span><b>${money(data.service.price)}</b></div>`;
+    show(4);
+  });
+
+  $("#again").addEventListener("click", ()=>{
+    data.service=null; data.date=""; data.time=""; data.name=""; data.email=""; data.phone=""; data.dateOk=false;
+    document.querySelectorAll(".opt,.slot").forEach(x=>x.classList.remove("sel"));
+    ["name","email","phone"].forEach(f=>{ $("#"+f).value=""; $("#"+f).classList.remove("invalid"); $("#"+f+"Err").textContent=""; });
+    dateInput.value=""; $("#dateErr").textContent="";
+    $("#next1").disabled=true; $("#next2").disabled=true; $("#submitBtn").disabled=true;
+    show(1);
+  });
+})();
+</script>
 </body>
 </html>
